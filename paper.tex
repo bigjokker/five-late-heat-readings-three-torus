@@ -1,0 +1,808 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1.25in,top=1.04in,bottom=1.01in,headheight=16pt,headsep=15pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor}
+\definecolor{ink}{RGB}{22,57,79}
+\definecolor{accent}{RGB}{0,102,101}
+\definecolor{rust}{RGB}{167,64,35}
+\definecolor{rulegray}{RGB}{188,207,212}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+\hypersetup{pdftitle={Five late heat readings on a three-torus},
+ pdfauthor={bigjokker},pdfsubject={Seven frequency classes determine which measurement times recover displacements},
+ pdfkeywords={flat tori, heat kernel, inverse problems, exponential sums, interval arithmetic},
+ pdflang={en-US},pdfdisplaydoctitle=true}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\V}{\operatorname{VdM}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\makeatletter
+\def\ps@paper{\def\@oddfoot{\hbox to\textwidth{\small\sffamily\color{ink}%
+ Version 1.0.0\hfill\thepage}}\let\@evenfoot\@oddfoot
+\def\@oddhead{\vbox{\hbox to\textwidth{\small\sffamily\color{ink}%
+ bigjokker\hfill Five late heat readings on a three-torus}\vskip4pt\color{rulegray}\hrule height .45pt}}\let\@evenhead\@oddhead}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.55ex plus -.5ex minus -.1ex}{1ex plus .2ex}{\normalfont\Large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.35ex plus -.5ex minus -.1ex}{1ex plus .2ex}{\normalfont\Large\bfseries\color{ink}}}
+\makeatother
+\pagestyle{paper}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.1em}
+\linespread{1.29}
+\setlength{\parskip}{.25em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newcommand{\pg}{\clearpage}
+\newcommand{\parttitle}[1]{\par\smallskip\noindent{\color{accent}\bfseries #1.}\enspace}
+\newcommand{\band}[1]{\noindent{\color{accent}\small\bfseries #1}\par\nobreak}
+\newcommand{\readrow}[2]{#1\dotfill\pageref{#2}\par}
+\newcommand{\lam}{\lambda}
+\newcommand{\coss}[2]{C^{#1}_{#2}}
+\newcommand{\vv}{\boldsymbol}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\cost}[1]{\ell_{#1}}
+\newcommand{\subt}[1]{\medskip\noindent{\bfseries\color{accent} #1}\par\nobreak}
+\newcommand{\steps}[2]{\par\noindent{\makebox[18pt][l]{\color{accent}\bfseries #1}}\begin{minipage}[t]{\dimexpr\textwidth-18pt}#2\end{minipage}\par\smallskip}
+\newcommand{\lt}[1]{\text{\small\sffamily #1}}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{accent}\bfseries SPECTRAL GEOMETRY\hfill PREPRINT}\par
+\vskip6pt
+{\color{ink}\hrule height 1.3pt}
+\vspace{17pt}
+\noindent{\fontsize{24}{28}\selectfont\bfseries\color{ink} Five late heat readings\\[3pt]on a three-torus\par}
+\vspace{9pt}
+\noindent{\large bigjokker}\hfill{\small 27 December 2026\quad$\cdot$\quad Version 1.0.0}\par
+\vspace{15pt}
+
+\noindent\textbf{Abstract.}
+The heat kernel on a flat torus depends on the displacement between its two arguments. Suppose the torus is known and we want to recover any displacement up to sign. For a generic three-torus, four readings always leave some ambiguity. Any six readings suffice once the first time is large enough. Five suffice if the gaps stay bounded.
+
+For unrestricted gaps, seven short lattice vectors decide whether five readings can fail arbitrarily late. Whenever they can, we give a formula for the start time up to an exponentially small error. At fixed spacings all sufficiently late failures lie in at most two intervals. We exhibit a metric for which the two intervals are disjoint, compute their asymptotic widths and certify all eight endpoints for two explicit schedules. One schedule uses five distinct times. The other uses values and time derivatives at two times. For this metric any six readings at $t\ge\log2$ suffice.
+\bigskip
+
+
+\noindent\begin{minipage}[t]{.303\linewidth}
+\color{rust}\rule{\linewidth}{1.4pt}\par
+\textbf{Four readings}\par
+\small\color{ink}Some pair always agrees.
+\end{minipage}\hfill
+\begin{minipage}[t]{.321\linewidth}
+\color{ink}\rule{\linewidth}{1.4pt}\par
+\textbf{Five readings}\par
+\small The gaps can decide.
+\end{minipage}\hfill
+\begin{minipage}[t]{.321\linewidth}
+\color{accent}\rule{\linewidth}{1.4pt}\par
+\textbf{Six readings}\par
+\small\color{ink}All late schedules work.
+\end{minipage}\par\bigskip
+\band{READING GUIDE}
+\noindent\begin{minipage}{\textwidth}
+\readrow{What five readings can distinguish}{stat}
+\readrow{The test on seven vectors}{test}
+\readrow{From infinitely many frequencies to six terms}{cuts}
+\readrow{The start time and its two possible corrections}{interp}
+\readrow{Two intervals with different scales of width and separation}{width}
+\readrow{An exact decision for two schedules}{cert}
+\readrow{An explicit threshold and the sign between contacts}{shape}
+\readrow{Verification and sources}{sources}
+\end{minipage}
+\vfill
+\noindent{\footnotesize\color{ink}The general results and the width calculation have analytic proofs. Only the finite numerical example uses the accompanying exact arithmetic. All readings here are assumed exact.\par}
+\pg
+\section{The identification problem}\label{stat}
+
+Write $M$ for the frequency lattice of a known flat three-torus. Its squared frequencies are given by a positive definite quadratic form $Q$, with the diffusion constant included. An angular displacement $\theta$ is a homomorphism $M\to\R/(2\pi\Z)$. In volume-normalized units the heat signal is
+\[
+ H_\theta(t)=1+2\sum_{r\in(M\setminus\{0\})/\pm}
+                  e^{-\ell_r t}\cos\theta(r), \qquad \ell_r=Q[r],\quad t>0 .
+ \tag{1}
+\]
+Each term uses either member of a sign pair $\pm r$. We call a nonzero $r\in M$ a \emph{row} and $\ell_r$ its \emph{rate}. The signal is unchanged on replacing $\theta$ by $-\theta$. A \emph{schedule} is a list of times $0<t_1\le\cdots\le t_m$. A time appearing $k$ times means the value and derivatives of orders $1,\ldots,k-1$ there. A schedule \emph{works} if equal readings imply equality up to this sign for every pair of displacements, and \emph{fails} otherwise. Two displacements that are not equal up to sign but give equal readings then form a \emph{failing pair}. A late schedule has large minimum time $T$. All thresholds refer to the fixed metric.
+
+\begin{thm}\label{th:main}
+Suppose the six Gram entries in a lattice basis are linearly independent over $\mathbb Q$.
+\begin{enumerate}
+\item No four positive readings work. Any six work once $T$ is sufficiently large, with no upper bound on the other times.
+\item Five work for all sufficiently large $T$ if the spacings are bounded. The test on page~\pageref{test} decides whether there are failing five-reading schedules with $T$ arbitrarily large if spacings are free.
+\item For fixed spacings the failing late starts form at most two intervals. There is a first approximation to their location with exponentially small error, uniform over the spacings.
+\end{enumerate}
+\end{thm}
+
+For the bounded case in part 2, set a bound on the duration first, then choose the threshold. Part 3 has a single threshold for all spacings. An interval can reduce to a point and its endpoints may be omitted. Theorem~\ref{th:loc} makes this precise. Page~\pageref{test} gives weaker, finite hypotheses, which also cover the rational examples on page~\pageref{ex}.
+
+For complete signals, inversion is the only ambiguity under these hypotheses. Indeed the first differing short coefficient already separates two signals for all sufficiently large times, as shown on pages~\pageref{cuts} and~\pageref{lower}. The required starting time for one pair can depend on that pair. The uniform results quantify over all pairs at once.
+\pg
+\subsection{A test on seven lattice vectors}\label{test}
+
+Take the shortest sign pair in each of the seven nonzero classes modulo $2M$. Under the hypotheses below the pair is unique. We call these seven rows \emph{cuts}, for the description on page~\pageref{cuts}. Sort them by increasing rate. Write $i(r)$ for the index of a cut, starting at $1$. All expressions modulo $2M$ refer to the classes of the rows, so signs do not matter there.
+
+\steps{1}{Name the last two rows $Z$ and $O$ (the letter, not zero), in that order, and let $v$ be the cut with class $Z+O$. The four other rows split into pairs differing by $v$ modulo $2M$. Name them $u,X$ and $w,Y$, smaller rate first in each pair. Require $\ell_v<\min(\ell_X,\ell_Y)$.}
+\steps{2}{Require that $u,v,w$ form a lattice basis. For a choice of signs of the representatives, require
+\[
+  X=u+\sigma v,\quad Y=v+\tau w,\quad Z=u+\kappa v+\rho w,
+  \tag{2}
+\]
+where $\sigma,\tau,\rho\in\{1,-1\}$ and $\kappa$ is an integer.}
+\steps{3}{Compute
+\[
+ \Delta=\ell_Z+\ell_v-\ell_X-\ell_Y,\quad
+ \epsilon=(-1)^{i(X)+i(Y)+i(v)}.
+\]
+Require
+\[
+  \Delta>0,\qquad \epsilon=\sigma\tau\rho\,c^{1-\kappa}
+               \quad\text{for at least one }c\in\{1,-1\} .\tag{3}
+\]}
+\medskip\noindent\textbf{Decision.} Five readings fail arbitrarily late exactly when all three steps pass. The two choices of $c$ are the source of the two possible intervals. For even $\kappa$ exactly one choice of $c$ satisfies the sign equation in (3). For odd $\kappa$ either both choices satisfy it or neither does. Reversing basis signs or exchanging the two pairs preserves $\sigma\tau\rho$ and the parity of $\kappa$.
+
+\subt{Finite hypotheses}
+Assume $M$ admits a strictly obtuse superbase, the seven cut rates are distinct, and $\Delta\ne0$ when steps 1 and 2 pass. These are all the metric assumptions needed for Theorem~\ref{th:main}. They hold at every Gram matrix in that theorem and on open neighborhoods of the examples below. We establish the superbase and cut assertions on page~\pageref{cuts}.
+
+\subt{Input to the test}
+For each class, a single trial vector gives an upper bound for the sought minimum. Positive definiteness leaves only finitely many vectors below the bound. Consequently all seven representatives can be certified by a finite search. The relative timings enter only after this metric test.
+\pg
+\subsection{Where to look for failure}\label{tzero}
+
+Put $t_j=T+d_j$ with $0=d_1\le \cdots\le d_5$. We call $T$ the \emph{start} of the schedule and the $d_j$ its \emph{offsets}. Let $V_\nu$ be the column of five readings of $e^{-\nu t}$. A repetition uses the derivative convention on page~\pageref{stat}. There is a unique dependence among the columns for the first six cuts with coefficient $1$ on the last one,
+\[
+             \sum_{r\ne O}\gamma_r V_{\ell_r}=0,\qquad\gamma_Z=1.
+             \tag{4}
+\]
+Here and below a sum in (4) runs only over cuts. Write $\gamma^0$ for the coefficients of the same dependence when $T=0$, that is, for the times $d_1,\ldots,d_5$ alone. Only the single exponentials $e^{-\ell_rt}$ are evaluated at time zero there, not the signal. If the test passes, define
+\[
+       T_0=\frac1\Delta\log
+            \left|\frac{\gamma_X^0\gamma_Y^0}{\gamma_v^0}\right|.
+            \tag{5}
+\]
+\begin{thm}\label{th:loc}
+If all three steps pass, there are constants $C,\eta,L>0$ depending only on the metric with the following properties.
+\begin{enumerate}
+\item Every failing schedule with start $T\ge L$ satisfies $|T-T_0|\le C e^{-\eta T}$.
+\item For $T_0\ge 2L$, the set of all starts $T\ge L$ at which the schedule with the given offsets fails is
+\[
+    \bigcup_{c\ \mathrm{satisfying}\ (3)}
+       \{\,T_0+s_c(a,b)\mid -1<a,b<1\,\}.                         \tag{6}
+\]
+Here $a=\cos p(u)$ and $b=\cos q(w)$, where $\theta=p+q$ and $\theta'=p-q$ (page~\pageref{cuts}) are the two displacements of a failing pair, normalized as on page~\pageref{sign}. For each list of offsets, $s_c$ is real analytic near the closed square, with absolute value there at most $C e^{-\eta T_0}$. Page~\pageref{implicit} gives its equations.
+\item The quantity $T_0$ is unbounded above as the offsets vary.
+\end{enumerate}
+\end{thm}
+The open square is connected. Its image has the extrema on the closed square as endpoints, with each included exactly if attained on the open square. Increasing the starting threshold to $3L$ gives the at-most-two claim for all offsets by intersection, taking $L$ large enough that $C e^{-\eta L}<L$. Bounded spacings give bounded $T_0$ by continuity of the divided differences used in (4).
+\pg
+\subsection{Two metrics with opposite behavior}\label{ex}
+
+Let $u,v,w$ be a lattice basis. Use $X=u+v$, $Y=v+w$, $Z=u+v+w$. The rates in the following table determine the metric by polarization.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Metric & $u$ & $v$ & $w$ & $X$ & $Y$ & $Z$ & $O=u-w$\\
+\midrule
+I  & 101 & 99 & 98 & 102 & 100 & 105 & 197\\
+II & 100 & 99 & 98 & 102 & 101 & 106 & 196\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both cases the four vectors $-u,u+v,w,-v-w$ sum to zero, any three give a basis, and all six pairwise inner products are strictly negative. The cut formula on the next page verifies positivity and identifies all seven minima, including the value in the last column.
+
+Both metrics pass the first two steps and have $\Delta=2$. The order of $u$ and $Y$ reverses between the examples. This changes the sign in (3).
+\[
+\begin{array}{rclcl}
+\mathrm{I}&\quad w,v,Y,u,X,Z,O && \epsilon=+1& c=\pm1\\
+\mathrm{II}&\quad w,v,u,Y,X,Z,O && \epsilon=-1& \text{no choice of }c
+\end{array}
+\]
+Thus metric I admits arbitrarily late failures and metric II does not. All the tests are strict on these data, so the same conclusions apply in open sets of metrics.
+
+\subt{A schedule one can check directly}
+For metric I start at $T$ and take five readings at times with exponentials $e^{-t}$ given by
+\[
+              x\left(1,\frac{31}{32},\frac{15}{16},
+                           \frac1{1024},\frac{31}{32768}\right),
+                    \qquad x=e^{-T}.
+\]
+The schedule fails at $x=0.014353703$ and at $0.014659815$, yet works at $0.0145$ between them. Pages~\pageref{cert}--\pageref{alt} certify the full decision for $0<x\le 1/32$. The failure intervals here have widths of order $10^{-8}$ in $x$. The proof works with the coefficients of the series (7) for the difference of two signals, which avoids loss of precision.
+
+\subt{Plan of the proofs}
+Section~\ref{cuts} reduces the difference of two signals to the seven cuts. Late agreement at $m$ readings needs at least $m+1$ cuts whose terms are not negligible, and at most six can be. This gives part~1 of Theorem~\ref{th:main}, apart from a degree argument for four readings, and steps~1 and~2 of the test. Section~\ref{interp} estimates the dependence (4) uniformly in the times and derives step~3, the start $T_0$ and (6), completing Theorems~\ref{th:main} and~\ref{th:loc}. Sections~\ref{width} to~\ref{shape} treat metric~I.
+\pg
+\section{The seven cuts}\label{cuts}
+
+For displacements $\theta=p+q$ and $\theta'=p-q$ use arbitrary linear real lifts to define $p,q$. By (1) their signal difference is $-4F$, where
+\[
+       F(t)=\sum_{r\ne0\,/\,\pm} b_r e^{-\ell_r t},\qquad
+       b_r=\sin p(r)\sin q(r).                                    \tag{7}
+\]
+If $r'$ is a strictly shorter representative of the same class modulo $2M$, possibly zero, write $j=(r+r')/2$, $k=(r-r')/2$. Both have smaller rate by the parallelogram identity. Addition of angles gives
+\[
+ b_r+b_{r'}=2b_j\cos p(k)\cos q(k)+2b_k\cos p(j)\cos q(j).
+ \tag{8}
+\]
+Call a row \emph{skipped} if it is not a cut. On a finite range of rates, iterating (8) expresses the coefficient of every skipped row through coefficients of cuts of strictly smaller rate, with bounded trigonometric factors.
+
+\subt{Obtuse superbases and minima}
+A superbase consists of four vectors summing to zero, any three a basis. Minimize their total squared length, which is possible by discreteness. If $\langle a,b\rangle>0$, replacing $(a,b,c,d)$ with $(-a,b,c+a,d+a)$ lowers that sum by $2\langle a,b\rangle$. Rational independence excludes zero inner products between independent lattice vectors. Under our finite hypotheses simply start with a strictly obtuse superbase $(a_i)_{i=1}^4$. The classical conorm formula \cite{cs,kurlin} is immediate by expansion,
+\[
+       Q\left[\sum n_i a_i\right]=
+               \sum_{i<j}(-\langle a_i,a_j\rangle)(n_i-n_j)^2 .
+\]
+For a fixed parity, reduce each $n_i$ to $0$ or $1$. Every pairwise difference now has least possible absolute value. Equality requires the two levels to be consecutive, giving exactly one sign pair per nonzero class. There are four singletons and three pairs, counting complementary sets once. In the coordinates of $a_1,a_2,a_3$ the seven cuts are represented by the seven nonzero zero-one vectors.
+
+The three axis tensors $a_i a_i^{\mathsf T}$ and the tensors of their three pair sums span all symmetric matrices in these coordinates. The sum of the four singleton tensors equals the sum of the three pair tensors. Thus any six are independent, which also proves $\Delta\ne0$ and distinct cut rates under rational independence.
+\pg
+\subsection{Complete signals and the four-reading obstruction}\label{lower}
+
+Let $P_*,Q_*$ be the largest absolute sines for $p,q$ on the first three superbase axes. With $J(r)$ the sum of absolute coordinates in that basis,
+\[
+       P_*Q_*\le4\max_{\rm cuts}|b_r|,\qquad
+       |b_r|\le J(r)^2 P_*Q_* .                                    \tag{9}
+\]
+Indeed choose the axes attaining the maxima. If distinct and neither cross sine reaches one quarter of its side's maximum, both sines on the sum reach at least half their maxima by subadditivity. This proves (9). If all cut products vanish, one form vanishes modulo $\pi$, so $\theta=\pm\theta'$. Otherwise the first nonzero cut has a rate which cannot be canceled by a skipped term by (8). This proves the statement about complete signals on page~\pageref{stat}.
+
+\subt{Why four readings always fail}
+Regard four readings as an even smooth map $f=(f_1,\ldots,f_4)$ of the displacement on a ball about zero in $\R^3$. At least one of them is a value of the signal. Let $f_1$ be its negative, which has a strict minimum at zero by (1). For small $\varepsilon>0$ consider on $S^2\times S^2$ the map
+\[
+     D(a,b)=f(\varepsilon(a+b))-f(\varepsilon(a-b)).
+\]
+It is odd in each factor, symmetric on interchange and positive in the first entry at $a=b$. Compare it with the model $G=(\sum_iG_i,\,G_2,\,G_3,\,G_4)$, where $G_i=(a\cdot v_i)(b\cdot v_i)$ for four vectors $v_i$, any three independent. This model has the same symmetries and diagonal positivity. All four $G_i$ vanish at its zeros, which up to signs and interchange correspond to the three partitions of four indices into two pairs. Each pair fixes a normal up to sign. At each zero two independent derivatives act on each factor, so every zero is regular.
+
+If $D$ had no zeros, the linear homotopy from $G$ to $D$ would avoid zero near $a=\pm b$. Elsewhere the group of order eight generated by $a\mapsto-a$, $b\mapsto-b$ and the interchange of $a$ and $b$ acts freely. Perturb the homotopy away from the ends to be transverse to zero. Indeed cover the remaining possible zeros by finitely many small balls disjoint from their own translates, up to symmetry. Add constant vectors times bumps supported in these balls, copied with the prescribed signs. Use smaller balls where the bumps are one. The joint map is submersive there, so Sard's theorem applied to the projection of its zero set gives arbitrarily small regular choices. The quotient zero set would be a compact one-manifold with three boundary points, impossible. A zero of $D$ gives two displacements distinct up to sign, as desired.
+\pg
+\subsection{Which cuts can appear together?}\label{active}
+
+Suppose a sequence of failing schedules of fixed size $m$ has minimum time tending to infinity. Choose a witnessing pair for each. Pass to subsequences freely. For each consecutive time gap assume a finite limit or divergence to infinity. This partitions the readings into groups with bounded gaps inside and diverging gaps between them.
+
+At the first time $t$ of a group divide the coefficients in (7) by the largest absolute cut term there. More precisely take limits of
+\[
+     b_r e^{-\ell_r t}\Big/\max_{\rm cuts}\big|b_i e^{-\ell_i t}\big|
+\]
+for the cuts. Call a cut \emph{active} at this group if its limit is nonzero. At least one is active. The normalized signal at bounded nonnegative offsets converges with derivatives through order $m$ to the sum from those cuts. Indeed (8) makes every fixed skipped term negligible. For rates above the last cut rate, (9) bounds the remaining tail after division by a Gaussian sum with polynomial weights, tending to zero.
+
+\subt{A lower bound on the number of active cuts}
+A nonzero sum of $k$ exponentials of distinct rates has at most $k-1$ zeros with multiplicity. Divide by its slowest term and differentiate to prove this by induction. At a cluster of converging zeros the derivatives of the limiting function vanish through the required order by Rolle's theorem, also for repeated readings. Thus a group of $j$ readings requires at least $j+1$ active cuts.
+
+All rates active at an earlier group are at least as large as every rate active at a later group. Otherwise their exponential ratio across the diverging gap would contradict activity at both groups. Consequently adjacent groups can share at most one cut and the union needs at least $m+1$ cuts.
+
+\subt{Sine sizes}
+On each of the two phase sides, that of $p$ and that of $q$, order the active cuts by the size of the absolute sine. Pass to limits of all ratios in $[0,\infty]$, grouping together cuts for which the sine ratio has finite nonzero limit. These groups are the \emph{size classes} of the side. At most one active cut has any given pair of size classes. If two did, the term of higher rate would always be negligible compared with the other.
+\pg
+\subsection{Separating the sine sizes}\label{separate}
+
+We prove that on each side, for each size class, a linear form is nonzero on all its members and zero on every strictly smaller class. Work on the $p$ side and choose convergent lifts of the phases on a fixed basis.
+
+\subt{Sines tending to zero}
+Subtract the limiting phase form. On a cut whose sine tends to zero, the absolute deviation is asymptotic to the absolute sine, since the limit belongs to $\pi\Z$. For a given shrinking class divide this linear deviation by the scale of the class. On the span of this class and the smaller ones the forms have a bounded subsequence in coordinates taken from the cuts. Extend a limit to the full space. It has the stated separation property.
+
+\subt{Sines with nonzero limit}
+It suffices that no such cut belong to the real span of the active shrinking cuts. We could then choose a form annihilating this span and avoid finitely many additional hyperplanes. A single cut is primitive. Two independent cuts generate all lattice points of their plane since a nonzero two-row minor has absolute value one. A triple independent modulo two is a lattice basis. In fact a three-row zero-one determinant has magnitude at most two, by bordering with ones to form a sign matrix of order four whose determinant is eight times as large in magnitude and at most $16$.
+
+Among triples with parity sum zero, six consist of two singleton cuts and their sum up to sign. The only other triple consists of the three pair cuts. Thus the only possible obstruction would have all three pair sines shrinking, with all singleton phases equal to $\pi/2$ modulo $\pi$ in the limit.
+
+This cannot happen for active cuts. Name the two largest singleton cuts $c,d$, with $Q[c]<Q[d]$, and the others $a,b$. Then
+\[
+      Q[a+c]+Q[b+c]=Q[c]+Q[d]-2\langle a,b\rangle>2Q[c].
+\]
+Represent the largest pair by the two singletons avoiding $d$. Both have strictly smaller rate than that pair. On the $q$ side one of their sines is at least half as large in magnitude as the pair sine. On the $p$ side their sines stay large. The pair therefore cannot be active at any group. This rules out the obstruction on $p$ and the same reasoning works on $q$.
+\pg
+\subsection{The six surviving cuts}\label{diagram}
+
+Order the size classes on one side from largest to smallest. The spans of successive tails strictly decrease in dimension by separation. Within any one class the other side has distinct size classes, whose separating forms prove linear independence by triangularity. There are therefore at most $3+2+1=6$ active cuts. Since $m$ readings need at least $m+1$, six late readings always work.
+
+For a failing schedule of five readings there must be equality on both sides. List $p$ classes downwards in decreasing size and $q$ classes to the right in increasing size. One cut per cell and the two sets of counts force the array
+\[
+\renewcommand{\arraystretch}{1.12}
+ \begin{array}{c|ccc|c}
+ & \lt{small} & \lt{middle} & \lt{large}&\\ \hline
+ \lt{large} & u & X & Z &3\\
+ \lt{middle} & & v & Y &2\\
+ \lt{small} & & & w &1\\ \hline
+ &1&2&3&
+ \end{array}
+\]
+Here small and large describe relative sizes, even if every sine tends to zero. The diagonal is a real basis by separation. The first two columns lie in the plane of $u,v$, and the last two rows in that of $v,w$. In each plane the three cuts have distinct nonzero parities and the plane lattice has rank two. Hence $X=u+v$ and $Y=v+w$ modulo $2M$. The diagonal parities must be independent, for otherwise $w$ has the parity of $X$. The diagonal is thus an integral basis by page~\pageref{separate}.
+
+Cramer's rule in zero-one coordinates bounds by two every coordinate of a cut in this basis. Odd entries must be units. The two parity classes left after $u,v,w,X,Y$ are $u+w$ and $u+v+w$. Thus (2) holds, and the missing cut $O$ also has unit coefficients on $u,w$.
+
+On both $Z,O$ the $p$ sine has magnitude asymptotic to that on $u$ by the unit coefficient and negligible other sines. The $q$ sine behaves like that on $w$. Thus $\ell_O>\ell_Z$ by activity. The product at $Z$ dominates each of the other five in magnitude by a diverging factor, so its rate must be higher. Likewise $X$ has higher rate than $u,v$ and $Y$ than $v,w$. This recovers steps 1 and 2, up to interchange of the phase sides.
+\pg
+\section{Uniform exponential interpolation}\label{interp}
+
+Write $\lambda_1<\cdots<\lambda_6=\Lambda$ for the first six cut rates, and use indices or cut names interchangeably. Put $T=t_1$ and define a continuous piecewise linear function by
+\[
+  g(\Lambda)=0,\qquad -g'(\nu)=t_{6-k}\quad
+  (\lambda_k<\nu<\lambda_{k+1}),\qquad -g'(\nu)=T\quad (\nu>\Lambda).
+\]
+The coefficients in (4) alternate in sign, with
+\[
+ \operatorname{sgn}\gamma_i=(-1)^{6-i},\qquad
+ |\gamma_i|\asymp e^{-g(\lambda_i)} .
+ \tag{10}
+\]
+Write $V_\nu=\sum_{i=1}^5 H_i(\nu)V_{\lambda_i}$. For $\nu\ge\lambda_1$ we have
+\[
+              |H_i(\nu)/\gamma_i|\le C(1+\nu)^5 e^{g(\nu)} .
+              \tag{11}
+\]
+Here $A\asymp B$ means that $A/B$ lies between two positive constants. All constants are independent of the times. Page~\pageref{isolate} proves (10) and (11) from the determinant estimate below.
+
+\subt{Determinant estimate}
+For fixed distinct increasing rates $r_1,\ldots,r_5$ and distinct increasing times the absolute determinant of the columns is comparable to
+\[
+   \exp\left(-\sum_{k=1}^5 r_k t_{6-k}\right)
+                 \prod_{i<j}\min(1,t_j-t_i).                       \tag{12}
+\]
+For bounded gaps translate to $t_1=0$ and take divided differences. After division by the time Vandermonde the determinant extends continuously and is nonzero on all limiting lists by the exponential zero count on page~\pageref{active}. Compactness proves the estimate. The sign is fixed by confluence, where the derivatives give a Vandermonde in $-r_i$.
+
+For any sequence of time lists extract groups as on page~\pageref{active}. Expand the determinant by groups of rows. The term assigning successively smaller rates to later groups is comparable to (12) by the bounded case on each group. Across each diverging gap this assignment minimizes the sum of rates to its right. Every other assignment of sets incurs a strict loss across some such gap. The small within-group gap factors are common to all terms. This proves (12) by subsequences.
+\pg
+\subsection{Isolating the first six coefficients}\label{isolate}
+
+For the upper bound in (12) one rate may vary, at the cost of the factor $C(1+\nu)^5$ after reordering. Group times at successive gaps at most one. Within a group beginning at $u$, divided differences of $e^{-rt}$ are bounded by $C(1+r)^5e^{-ru}$. Undoing these differences costs the truncated gap product up to a fixed factor, since each group has width at most four. Each term of the determinant expansion contains the variable column only once, and is at most a constant times $(1+\nu)^5\exp(-\sum_k r_ku_k)$, where $u_k$ is the start of the group whose time the term assigns to the rate $r_k$. This bound is largest when larger rates go to earlier groups. Finally replace each group start by the original time paired with the same rate. The two differ by at most four, which costs only a fixed factor for bounded rates. An unbounded $\nu$ pairs with the first time, which is itself a group start.
+
+Cramer's rule, omitting each rate in turn, now gives (10). To prove (11) compare the determinant using $\nu$ in place of $\lambda_i$ to that with $\Lambda$ in the same slot. Above $\Lambda$ both use the first time for that slot in the sorted bound. As the moving rate decreases below $\Lambda$, its paired time on $(\lambda_k,\lambda_{k+1})$ has index at most $6-k$. Integrating these slopes proves (11). For coincidences in time take limits of divided differences. The common factorials cancel.
+
+\subt{An estimate relative to the smallest coefficients}
+Along the failing sequence, put $M_0=\max_{i\le6}|b_i/\gamma_i|$. Then
+\[
+        b_i=\gamma_i b_Z(1+O(e^{-\eta T}))\qquad(1\le i\le6)
+        \tag{13}
+\]
+for some $\eta>0$. Indeed $|b_O|\le2|b_Z|$ eventually, by page~\pageref{diagram}. Use (9)--(11) for all rates above $\Lambda$. Their total in each interpolated equation after division by $\gamma_i$ is $O(M_0e^{-\eta T})$ by the positive gap and Gaussian decay. For each remaining skipped row of rate $\nu\le\Lambda$, (8) reduces it to cuts with $\ell_r<\nu$ and
+\[
+                  g(\nu)-g(\ell_r)\le-T(\nu-\ell_r).
+\]
+This gives the same saving. Since $H_i(\Lambda)=-\gamma_i$, the equations read $b_i/\gamma_i=b_Z+O(M_0e^{-\eta T})$. Taking the maximum gives $M_0\le2|b_Z|$ eventually and proves (13).
+\pg
+\subsection{The sign that survives normalization}\label{sign}
+
+By adding the same multiples of $\pi$ to $p,q$ on the three basis rows, arrange
+\[
+      \cos q(u)>0,\quad\cos p(v)>0,\quad\cos p(w)>0.
+\]
+These cosines are nonzero eventually by the size classes. Choose signs of the two forms to make $\sin p(u),\sin q(w)>0$. Such changes preserve the zero equations. Put
+\[
+\begin{array}{lll}
+ a=\cos p(u),&P=\sin p(v)/\sin p(u),& W=\sin p(w)/\sin p(u),\\
+ b=\cos q(w),&R=\sin q(v)/\sin q(w),& U=\sin q(u)/\sin q(w).
+\end{array}
+\]
+Keep $c=\operatorname{sgn}\cos q(v)$, which can have either sign. From here to page~\pageref{alt} the letters $a,b,c,P,R,U,W$ keep these meanings, while pages~\pageref{cuts} to~\pageref{separate} used $a,b,c$ only for auxiliary vectors. Write $p_j,q_j$ for the cosines on axis $j$ in the formulas below. Normalize $b_j$ by the common factor $\sin p(u)\sin q(w)$ to get $B_j$. Then
+\[
+\begin{aligned}
+ B_u&=U,\quad B_w=W,\quad B_v=PR,\\
+ B_X&=(p_v+\sigma a P)(Uq_v+\sigma Rq_u),\\
+ B_Y&=(Pp_w+\tau Wp_v)(Rb+\tau q_v).
+\end{aligned}                                                     \tag{14}
+\]
+By the size classes $P,R,U/R,W/P\to0$. For example $\cos p(v)=\sqrt{1-(1-a^2)P^2}$ and $\cos q(v)=c\sqrt{1-(1-b^2)R^2}$. The leading terms are
+\[
+              B_X\sim\sigma R,\qquad B_Y\sim\tau c P,\qquad
+              B_Z\sim D=\rho c^\kappa.
+\]
+Here the multiple $\kappa v$ in $Z$ supplies the last cosine sign. Equations (10) and (13) now show that all four small ratios decrease exponentially in $T$ since $\ell_u<\ell_X$, $\ell_w<\ell_Y$ and both $\ell_X,\ell_Y<\ell_Z$. Thus all three equivalents have exponentially small relative errors. Taking the ratio $B_X B_Y/(B_v B_Z)$ gives
+\[
+       \gamma_X\gamma_Y/\gamma_v=
+             \sigma\tau\rho\,c^{1-\kappa}+O(e^{-\eta T}).           \tag{15}
+\]
+Its left side has sign $\epsilon$ by (10). This proves the sign requirement in (3). Discarding the sign of $\cos q(v)$ would lose one of the possible locations.
+\pg
+\subsection{A first approximation to the start}\label{loc}
+
+Write $x_1=\min(\ell_X,\ell_Y)$ and $x_2=\max(\ell_X,\ell_Y)$. The magnitude in (15) and the uniform estimate (10) give
+\[
+\begin{aligned}
+ O(1)&=g(\ell_X)+g(\ell_Y)-g(\ell_v)\\
+     &=\int_{x_2}^{\ell_Z}(-g')-\int_{\ell_v}^{x_1}(-g').
+\end{aligned}  \tag{16}
+\]
+The weight $-g'$ is nonincreasing and at least $T$. If $\Delta<0$ the first interval is shorter by $|\Delta|$, so the difference is at most $-T|\Delta|$. The equality case $\Delta=0$ was excluded. This proves the last necessary condition of the test.
+
+Translating the offsets by $T$ multiplies $\gamma_i^0$ by $e^{(\ell_i-\ell_Z)T}$. Consequently the magnitude on the left of (15) equals
+\[
+                    \exp(-\Delta(T-T_0)).
+\]
+This proves the first part of Theorem~\ref{th:loc}. The bounds are uniform. In fact after extraction the only preliminary comparisons needed in (13)--(15) are fixed-factor bounds such as $|b_O|\le2|b_Z|$ and the three equivalents on page~\pageref{sign} within a factor of two. Any sequence violating the uniform conclusion has a subsequence satisfying all of them, a contradiction.
+
+\subt{Large offsets and fixed ratios}
+Evaluate (16) with offsets alone. Make the weight zero on $[x_2,\ell_Z]$ and large on $[\ell_v,x_1]$. The intervals are disjoint, so a nonincreasing list of five nonnegative weights ending in zero can do this. By (10), the logarithm in (5) then tends to positive infinity. This proves the third part of Theorem~\ref{th:loc}.
+
+Along a fixed ray $t_j=\mu d_j'$ with $d_1'>0$, the right side of (16) is linear in $\mu$. Hence late failure requires one homogeneous linear equation in the ratios $d_j'$. Even when that equation holds, the prefactors in the determinant ratios matter. The exponential precision in (15) will distinguish two intervals much narrower than their separation.
+\pg
+\subsection{Exact parametrization of late failure}\label{implicit}
+
+Suppose the test passes and $T_0$ is large. Choose an allowed sign $c$ and take $T=T_0+s$, with small $s$ to be determined. Set
+\[
+\begin{aligned}
+ U &=D\gamma_u(1+z_u),& W&=D\gamma_w(1+z_w),\\
+ R &=\sigma D\gamma_X(1+z_X),& P&=\tau cD\gamma_Y(1+z_Y),
+\end{aligned}                                                       \tag{17}
+\]
+with $\gamma$ evaluated at the shifted times. We call $z_u,z_w,z_X,z_Y$ the \emph{controls}. Use the cosine signs on page~\pageref{sign} to take signed square roots for the other cosines. At first let $a,b$ vary over the closed square.
+
+The normalized sines extend analytically through $a,b=\pm1$. On the $p$ side expand by sine addition, writing every sine as $\sin p(u)$ times a ratio. Every summand has an odd number of sine factors. After division the residual power of $\sin p(u)$ is even and can be written using $1-a^2$. The other cosines are signed square roots close to their limiting signs, so are analytic on a fixed complex enlargement. On the $q$ side use $1-b^2$. On any fixed small enlargement the growth of $B_r$ is at most $C^{1+J(r)}$ with $J$ in the $u,v,w$ basis.
+
+For each $i=u,w,X,Y,v$ use the equation
+\[
+ \frac{B_i}{D\gamma_i}-\frac{B_Z}{D}+
+        \sum_{r\ {\rm extra}}\frac{H_i(\ell_r)B_r}{D\gamma_i}=0,
+                                                               \tag{18}
+\]
+where extra rows are all sign pairs outside the first six. These are the exact five equations for equality on the open square. In the stated order their left sides are
+\[
+ \left(\begin{array}{c}
+ z_u\\ z_w\\ z_X\\ z_Y\\ e^{-\Delta s}(1+z_X)(1+z_Y)-1
+ \end{array}\right)+O_{C^1}(e^{-\eta T_0}) .                       \tag{19}
+\]
+Here $O_{C^1}(\varepsilon)$ stands for a function which, together with its first partial derivatives in the controls, $s$, $a$ and $b$, is $O(\varepsilon)$ uniformly for $(a,b)$ in the closed square and for the controls and $s$ in a fixed small ball about zero, the \emph{control ball}. For $v$ the exponential term follows exactly from $B_v=PR$, (3), (5) and (17). The other four main terms follow from (14) since all the small ratios are exponentially small on the control ball.
+\pg
+\subsection{Existence, uniqueness and endpoints}\label{exist}
+
+Here are details of the remainder in (19). For extra rates above $\Lambda$ the analytic bound with (11) gives a convergent sum with an exponential saving. For the finite list at most $\Lambda$, (8) still holds after division by the common sine factor and extension to the boundary. Each of the first six normalized coefficients and its first derivatives are $O(|\gamma_i|)$, including $B_v$ by the exponential identity on the preceding page. Reduction to earlier cuts therefore gives a strict gain by (11). Differentiation in $s$ causes no loss of uniformity since
+\[
+ \frac{H_i(\nu;T_0+s)}{\gamma_i(T_0+s)}
+      =e^{(\ell_Z-\nu)s}\frac{H_i(\nu;T_0)}{\gamma_i(T_0)} .
+\]
+For complex $s$ the same identity extends the ratios. The Gaussian tail absorbs the new exponential at bounded $s$. These estimates hold on slightly enlarged domains, giving the derivative bounds as well.
+
+\subt{Solving the five equations}
+The limiting derivative in the four $z$ variables and $s$ at zero is triangular with diagonal $(1,1,1,1,-\Delta)$. Denote it by $D_0$. Subtract $D_0^{-1}$ times the left side of (18) from the vector $(z_u,z_w,z_X,z_Y,s)$. On a fixed small closed ball this is a contraction with image inside the ball for $T_0$ sufficiently large. Its unique fixed point has size $O(e^{-\eta T_0})$ and depends real analytically on $a,b$. Denote the last component by $s_c(a,b)$.
+
+Every interior pair $a,b$ reconstructs real phases. The normalized coefficient $B_Z$ stays away from zero and both extreme sines are positive, so the signals differ. Conversely every sufficiently late failure can be oriented as on page~\pageref{sign}. Equations (13)--(15) give small controls in (17), and page~\pageref{loc} bounds $s$. The uniqueness on the ball proves (6) and completes Theorems~\ref{th:main} and~\ref{th:loc}.
+
+\subt{Why the square is open}
+At a boundary point the normalization divides by a vanishing sine. The extended equations still make sense, but their solutions there need not exhibit two different displacements. This accounts for the endpoint convention in (6). The next example lets us decide it exactly.
+\pg
+\section{Two intervals and their widths}\label{width}
+
+Use metric I from page~\pageref{ex}, with rates $98,99,100,101,102,105$ on $w,v,Y,u,X,Z$. Take a triple reading at $T$ and a double reading at $T+2L$. In this section $L$ denotes half the separation between times and tends to infinity. Retain $T_0$ from (5) and put $r=e^{-T_0}$.
+
+\begin{thm}\label{th:width}
+Among sufficiently late starts the failures for large $L$ form exactly two disjoint open intervals. The threshold for starts is independent of $L$. We have $T_0=L+\tfrac12\log5+o(1)$. Let $k_0=\gamma_u/\gamma_X$ evaluated at $T_0$. For $c=\pm1$ let $s_c^*$ be the small real solution of $e^{2s}=1-c k_0e^{-s}$. Then $s_c^*=\tfrac34 c r+O(r^2)$ and the two endpoints for this sign are
+\[
+                T_0+s_c^*\ \pm\ \tfrac{15}2 r^4+O(r^5).
+                \tag{20}
+\]
+Every start strictly inside either interval admits a failing pair of displacements at which the derivative of the five differences of readings with respect to the pair has rank five.
+\end{thm}
+
+In particular $T_0$ itself works. Its distances to the two intervals are of order $r$ while each width is asymptotic to $15r^4$.
+
+\subt{The first six rates are isolated}
+In the basis $u,v,w$ metric I has the Gram matrix
+\[
+       G=\begin{pmatrix}
+       101&-49&1\\
+       -49&99&-97/2\\
+       1&-97/2&98
+       \end{pmatrix}.
+\]
+It exceeds the tridiagonal matrix with diagonal $88$ and adjacent entries $-44$ in positive definite order, by strict diagonal dominance of the difference. The latter gives the form $44[i^2+(i-j)^2+(j-k)^2+k^2]$. The four signed differences summing to zero have even sum of squares. The only positive value below $176$ occurs for two opposite units. The six resulting pairs are precisely the displayed rows. Thus every extra term in (18) has rate at least $176$.
+\pg
+\subsection{An exact identity for the correction}\label{ident}
+
+With $T=0$ the three readings at time zero are the value and the first two derivatives, so the dependence (4) gives $\sum_r\gamma^0_r\ell_r^k=0$ for $k=0,1,2$. Eliminating $w,v$ using the two rows at $2L$ gives
+\[
+   \gamma^0_v=-2e^{-2L}\gamma^0_Y+O(e^{-4L}),\qquad
+   \gamma^0_w=O(e^{-4L}).
+\]
+The entries are bounded by (10). The limiting dependence on $Y,u,X,Z$ is the inverse Vandermonde relation for $100,101,102,105$. With $\gamma_Z^0=1$ it gives
+\[
+    (\gamma_Y^0,\gamma_u^0,\gamma_X^0)=(-6,15,-10)+O(e^{-2L}).
+\]
+Equation (5) proves the stated formula for $T_0$. At that start we have
+\[
+\begin{aligned}
+ \gamma_X&=-10r^3(1+O(r^2)),& \gamma_u&=15r^4(1+O(r^2)),\\
+ \gamma_Y&=-6r^5(1+O(r^2)), & \gamma_w&=O(r^{11}),\\
+ k_0&=-\tfrac32 r(1+O(r^2)).
+\end{aligned}                                                       \tag{21}
+\]
+Use $\gamma_i(s)=\gamma_i e^{(\ell_i-105)s}$ at the corrected start. From the gap and (11), the solution of (18) satisfies
+\[
+        B_i=\gamma_i(s)\big(B_Z+O(r^{70})\big)\quad(i\ne Z
+                  \text{ among the six}).                         \tag{22}
+\]
+This and the following bounded analytic estimates hold also in first derivatives in $a,b$ by the enlarged domains on page~\pageref{exist}.
+
+Write $P_j,R_j$ for the first and second normalized sines at a row $j$, so $B_j=P_jR_j$. By the elementary identity
+\[
+  \sin(A+B)\sin(B+C)-\sin B\sin(A+B+C)=\sin A\sin C
+\]
+we have $P_XP_Y=P_vP_Z+W$ and $R_XR_Y=R_vR_Z+U$. Put $z=P_X/R_Y$, bounded away from zero. Rearranging and multiplying gives
+\[
+ \frac{B_v B_Z}{B_X B_Y}
+    =\left(1-z\frac{B_u}{B_X}\right)
+     \left(1-\frac{B_w}{z B_Y}\right).                            \tag{23}
+\]
+\pg
+\subsection{Why each interval is open}\label{open}
+
+At $T_0$ we have $\gamma_X\gamma_Y/\gamma_v=1$. Equations (22)--(23) give
+\[
+   e^{2s}=(1-k_0e^{-s}z)
+             \left(1-\frac{\gamma_w(s)}{z\gamma_Y(s)}\right)
+                  +O(r^{70}).                                    \tag{24}
+\]
+By (17) we have $P=O(r^5)$, $R=O(r^3)$, $U=O(r^4)$, $W=O(r^{11})$. On the control ball the errors in (19) are $O(r)$, using $U/R=O(r)$ and $W/P=O(r^6)$. Hence
+\[
+ s=O(r),\qquad R=c\gamma_X(1+O(r)),\qquad P=\gamma_Y(1+O(r)).
+\]
+At fixed controls the partial derivative of (18) in $a$ is $O(r^5)$. Indeed $a$ enters through $aP,aW$ or through square roots with squared small factors. In $P_Y/P=p_w+(W/P)p_v$ the same bound holds. The inverse derivative estimate from page~\pageref{exist} gives initially $s_a=O(r^5)$, $R_a=O(r^8)$ and $P_a=O(r^{10})$. Since $P_X=p_v+aP$ and $R_Y=q_v+bR$,
+\[
+       z=c-bc\gamma_X+O(r^4),\qquad z_a=c\gamma_Y(1+O(r)).
+\]
+The second parenthesis in (24) is $1+O(r^6)$ and its $a$ derivative is $O(r^{11})$. Subtract the equation for $s_c^*$ and use the derivative $2+O(r)$ of $e^{2s}-1+c k_0e^{-s}$. Differentiating (24) as well gives
+\[
+\begin{aligned}
+ s_c(a,b)&=s_c^*+\tfrac12 bc\gamma_u+O(r^5),\\
+ (s_c)_b&=\tfrac{15}2 cr^4(1+O(r)),\qquad
+ (s_c)_a=-\tfrac92 cr^6(1+O(r)).
+\end{aligned}
+\]
+The unique extrema occur at $(c,-c)$ and $(-c,c)$, proving (20) and openness. The derivative in the four controls and $s$ is invertible. Since $(s_c)_b\ne0$ one may replace $s$ by $b$ at fixed start, giving rank five in the coordinates of the pair of displacements. Finally replace clusters of readings by divided differences, extended to coincident nodes. They are analytic in the times by the power series of the signal. The same five invertible directions persist, so the implicit function theorem gives open sets of failing schedules with distinct times nearby.
+\pg
+\section{A finite example with exact endpoints}\label{cert}
+
+Return to metric I. Write $x=e^{-T}$ and consider all $0<x\le1/32$. In schedule A use the value and first two derivatives at $T$, then the value and first derivative at $T+\log1024$. In schedule B take five ordinary readings with $e^{-t}$ equal to $x$ times
+\[
+        1,\quad 31/32,\quad 15/16,\quad 1/1024,\quad 31/32768 .
+\]
+\begin{thm}\label{th:finite}
+For each schedule, precisely two open intervals in $x$ fail. Their endpoints lie in the enclosures below. Every endpoint itself works. Every interior failure admits a pair of displacements with derivative of rank five, as in Theorem~\ref{th:width}.
+\end{thm}
+For an integer $N$ in the table the associated endpoint lies in
+$[N\,10^{-26},(N+1)10^{-26}]$. Left and right refer to increasing $x$, so the left end corresponds to the later start.
+\begin{center}
+\begingroup\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Schedule & Left $N$ & Right $N$\\
+\midrule
+A & \texttt{1379949347479201233708768} & \texttt{1379950092361322368787790}\\
+A & \texttt{1409164954272579792889336} & \texttt{1409165798952205008066231}\\
+B & \texttt{1435369902383516753919207} & \texttt{1435370701158657581409561}\\
+B & \texttt{1465981021343300389884444} & \texttt{1465981927961062118780796}\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+\subt{Width and separation}
+For B the smaller interval lies near $x=0.0143537$ and the larger near $x=0.0146598$. The corresponding widths in $x$ are approximately $7.99\cdot10^{-9}$ and $9.07\cdot10^{-9}$. Their separation is more than $30\,000$ times either width. The table brackets the boundaries at a much finer scale. For example, $10^{26}x$ lies between the two integers of the first row for B when $x=0.014353703$, and between those of the second when $x=0.014659815$.
+
+
+\noindent\begingroup\setlength{\unitlength}{1pt}
+\begin{picture}(420,68)
+\put(0,55){\footnotesize\color{ink} Width in $x$, measured in units of $10^{-9}$}
+\put(0,33){\footnotesize B, left}
+\put(0,12){\footnotesize B, right}
+\put(68,33){\color{rust}\rule{223.66pt}{7pt}}
+\put(68,12){\color{rust}\rule{253.85pt}{7pt}}
+\put(300,33){\footnotesize $7.988$}
+\put(330,12){\footnotesize $9.066$}
+\end{picture}
+\endgroup\par
+The remaining proof gives an explicit domain and bounds for the exact checker. It is independent of any unspecified constant in the late-time estimates. We retain the signs and notation from pages~\pageref{sign} and~\pageref{ident}.
+\pg
+\subsection{Bounding every potential collision}\label{globalbox}
+
+Put $h=1/1024$ and $m=\nu-98$ at rate $\nu$. Removing the common exponential at rate $98$ and applying fixed row operations gives columns $x^m V(\nu)$ with
+\[
+\begin{aligned}
+ V_{\rm A}(\nu)&=(1,m,m^2,h^m,mh^m)^{\mathsf T},\\
+ V_{\rm B}(\nu)&=(1,(31/32)^m,(15/16)^m,h^m,(31h/32)^m)^{\mathsf T}.
+\end{aligned}
+\]
+Let $A$ invert the first five $V$ columns, ordered $w,v,Y,u,X$. Use
+\[
+ g_i=-(A V(105))_i,\qquad \gamma_i=g_i x^{105-\ell_i},\qquad
+ r=\sqrt{g_v/(g_Xg_Y)},\qquad y=x/r .
+\]
+Through page~\pageref{alt} the letters $h,r,y$ keep these meanings, and we put $k=\gamma_u/\gamma_X$ and $j=\gamma_w/\gamma_Y$. Rational elimination gives alternating signs for $g_i$ starting negative, and
+\[
+  .013<r<.015,\quad |\gamma_i|<1/2000,\quad
+  |k|<.05,\quad |j|<10^{-6},\quad \sum_s|A_{is}|<10^{20}|g_i|.
+\]
+Initially divide all $b_z$ by the product of the maximum absolute basis sines on the two sides, using the basis $u,v,w$. Both maxima must be positive. With this normalization the equations are
+\[
+\begin{aligned}
+ B_i&=\gamma_i(B_Z-E_i),\\
+ E_i&=\sum_{\ell_z\ge176\,/\,\pm}
+        (A V(\ell_z))_i\, x^{\ell_z-105} B_z/g_i .
+\end{aligned}  \tag{25}
+\]
+Page~\pageref{tail} proves $|E_i|\le10^{-60}$. First $|B_Z|\le9$ by subadditivity. Hence the other five products are below $.005$ in magnitude. The two maxima cannot occur on the same axis or on adjacent axes. For adjacent axes, the opposite sine on each is below $.005$ of its maximum, so both normalized sines on the sum have magnitude above $.995$. This contradicts (25). Exchange the phase sides to put the first maximum on $u$ and the second on $w$.
+\pg
+\subsection{A map of five variables}\label{update}
+
+Use the normalization on page~\pageref{sign}. From (25), $|U|,|W|<.005$. If $|R|\ge .05$ then $|P|<.1$ by the product on $v$. Thus $|B_X|>.9(.99\cdot.05-.005)$, impossible. Likewise $|P|<.05$ by $Y$. Now $|B_Z|\le (1+.05+.005)^2$ puts all five products below $.001$. Repeating the argument gives
+\[
+             |U|,|W|<.001,\qquad |P|,|R|<.01 .
+\]
+These bounds justify the cosine choices. For instance $p_v=\sqrt{1-(1-a^2)P^2}$ and $q_v=c\sqrt{1-(1-b^2)R^2}$. Define
+\[
+\begin{aligned}
+ P_X&=p_v+aP,& R_Y&=q_v+bR,\qquad z=P_X/R_Y,\\
+ P_Z&=P_Xp_w+(a p_v-(1-a^2)P)W,\\
+ R_Z&=R_Yq_u+(b q_v-(1-b^2)R)U,\\
+ B_Z&=P_ZR_Z,&L_i&=B_Z-E_i .
+\end{aligned}
+\]
+Then $|P_X-1|,|R_Y-c|<.0101$, $|B_Z-c|<.023$ and $.97<|z|<1.04$. For example $|P_Z-1|\le .0101+.000002+.001$ by the cosine addition formula.
+
+Put $U=c\gamma_u f_u$, $W=c\gamma_w f_w$, $R=c\gamma_X f_X$, $P=\gamma_Y f_Y$ and $x=ry$. For fixed $a,b,c$ define a map $\Phi$ of the five variables $(f_u,f_w,f_X,f_Y,y)$, with values $(f'_u,f'_w,f'_X,f'_Y,y')$, by
+\[
+\begin{aligned}
+ f'_u&=cL_u,\qquad f'_w=cL_w,\\
+ f'_X&=(cL_X/P_X-k f_u q_v)/q_u,\\
+ f'_Y&=(L_Y/R_Y-jc f_w p_v)/p_w,\\
+ y'&=\sqrt{\frac{L_vB_Z}
+  {L_X L_Y(1-kzL_u/L_X)(1-jL_w/(zL_Y))}}.
+\end{aligned}  \tag{26}
+\]
+The first four fixed point equations of $\Phi$ are (25) for these rows. For the last use (23) and $\gamma_v/(\gamma_X\gamma_Y)=1/y^2$. The bounds keep all denominators nonzero. Conversely these equations give (25). Every failure has $|f_u-1|,|f_w-1|<.024$, then $|f_X-1|<.09$, $|f_Y-1|<.04$ and $.94<y^2<1.07$ by substitution, since each $L_i$ differs from $B_Z$ by at most $10^{-60}$. All five variables lie in $[7/8,9/8]$.
+\pg
+\subsection{From the infinite series to integer bounds}\label{tail}
+
+For the initial normalization $|B_z|\le J^2$ by subadditivity, where $J=\|z\|_1$. On the box $[7/8,9/8]^5$ of the five variables and for $(a,b)\in[-1,1]^2$ use the signed cosines and the polynomial continuation on page~\pageref{implicit}. Extend each of these seven variables to a complex disc of radius $.01$ about its real value. There $|x|<1/32$, and the four ratios $P,W,U,R$ have modulus below $.001$ by the estimates on $\gamma$. Hence the signed cosine roots remain analytic.
+
+On each phase side the addition formula has at most $2^J$ summands, each with an odd number of sines. After division by the extreme sine, its remaining even power is a power of $1-a^2$ or $1-b^2$. Each product has modulus at most $3^J$, since $|a|,|b|<1.02$ and the other factors are bounded by $3$. Thus $|B_z|\le36^J$.
+
+The matrix on page~\pageref{width} gives $Q[z]\ge25\|z\|_2^2$, using $44(2-\sqrt2)>25$. For integer $\nu\ge176$ at most $\nu^2$ vectors occur at rate $\nu$ by the coordinate box bound. Also $J\le\sqrt{3\nu/25}\le\nu/30$. Consequently each $E_i$ and each of its first derivatives has magnitude bounded by
+\[
+       100\cdot10^{20}\sum_{\nu\ge176}
+             \nu^4\,2^{\nu/5}\,2^{-5(\nu-105)} < 10^{-60}.        \tag{27}
+\]
+The factor $100$ comes from Cauchy's estimate and $\nu^2$ bounds each column entry. The ratio of successive summands is below $1/2$. The sum is at most twice its first term, and rounding $176/5$ up to $36$ in that term gives (27). This also proves the initial bound in (25) with $J^2$ in place of $36^J$.
+
+\subt{Exact arithmetic}
+The checker uses rational linear algebra, followed by integer interval endpoints in units of $10^{-75}$. It rounds products and reciprocals outwards and uses integer square roots. It differentiates (26) by the product and chain rules. Each occurrence of a tail and each of its derivatives can take independent errors from (27).
+\pg
+\subsection{Verifying monotonicity and the endpoints}\label{verify}
+
+The factors in the last line of (26) have correlated leading terms. To bound each required ratio without discarding that cancellation, use
+\[
+   \frac{L_i}{L_j}=1+\frac{E_j-E_i}{L_j},\qquad
+   \frac{B_Z}{L_Y}=1+\frac{E_Y}{L_Y}.
+\]
+Evaluate $\Phi$ on the entire closed box $[7/8,9/8]^5$, for all $a,b\in[-1,1]$. For both signs and both schedules the image is strictly interior. The maximum absolute row sum of the derivative of $\Phi$ in the five variables is below $.048$. There is a unique fixed point for every parameter choice.
+
+\subt{Keeping the derivative signs}
+Write $J_0$ for the derivative of $\Phi$ in the five variables, $\psi$ for its partial derivative in one of the parameters $a,b$, and $D$ for the corresponding derivative of the fixed point. Enclose $D$ by a box of radius $2\max\|\psi\|_\infty$. The bound on $J_0$ justifies this initialization. Iterate $D\gets J_0D+\psi$ twelve times with interval inputs. The last component of $D$ is the partial derivative $y_a$ or $y_b$ of the coordinate $y$ of the fixed point. This gives the following enclosures, shown in units of $10^{-14}$.
+\begin{center}
+\small
+\begin{tabular}{@{}ccrr@{}}
+\toprule
+Schedule &$c$ & $y_a$ & $y_b$\\
+\midrule
+A & $1$ & $[1182,7394]$ & $[-49806443,-13517982]$\\
+A & $-1$ & $[-7975,-1354]$ & $[15094116,53780590]$\\
+B & $1$ & $[1236,7732]$ & $[-51356452,-13933740]$\\
+B & $-1$ & $[-8345,-1416]$ & $[15570786,55485267]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $cy_a>0$ and $cy_b<0$. The extreme $x$ values occur only at $(-c,c)$ and $(c,-c)$, respectively. No failure lies at either corner, since $|a|=|b|=1$ there while every failure has $\sin p(u)\sin q(w)\ne0$. Starting with the full box at each corner, forty interval evaluations of $\Phi$ enclose the fixed point and give the table on page~\pageref{cert}.
+
+Every intervening value occurs on the open diagonal joining the two corners. The resulting phases give different signals because $B_Z$ is nonzero. Since $I-J_0$ is invertible and $y_b\ne0$, one can exchange $y$ with $b$ in the five equations, retaining rank five at fixed $x$. The transformations used only regular coordinates on the pair of displacements, nonzero multipliers and elimination by other equations. This proves Theorem~\ref{th:finite}.
+\pg
+\subsection{A second calculation}\label{alt}
+
+A separate check starts from (25) and eliminates $U,W$ before updating the other coordinates. It uses neither the angle identity (23) nor the iteration for the derivatives on page~\pageref{verify}.
+
+Write $M=P_X$, $N=R_Y$, and
+\[
+  C=p_w+\frac{(a p_v-(1-a^2)P)W}{M},\qquad
+  D=q_u+\frac{(b q_v-(1-b^2)R)U}{N}.
+\]
+Then $B_Z=MNCD$. With $e_i=E_i/B_Z$, put
+\[
+   D_X=1-e_X-kq_vM(1-e_u),\qquad D_Y=1-e_Y-jp_vN(1-e_w).
+\]
+The alternative map keeps $f'_u=cL_u$ and $f'_w=cL_w$. It sets
+\[
+   f'_X=\frac{cNCD\,D_X}{q_u},\quad
+   f'_Y=\frac{MCD\,D_Y}{p_w},\quad
+   y'=\sqrt{\frac{p_wq_u(1-e_v)}{CD\,D_XD_Y}}.
+\]
+Indeed the first two expressions follow from (26) after substituting the updated $f_u,f_w$. At a solution $PR=c\gamma_Y\gamma_X f_X f_Y$, so $c y^2 f_X f_Y=L_v$, giving the last expression.
+
+\subt{Independent numerical steps}
+The program \file{verify/three_second.py} uses signed minors for the dependence and inverse bounds. For A it uses $m(m-1)$ in place of $m^2$ by a row operation. The tail estimate (27) is valid for these columns too. The calculation uses Arb balls at 300 bits and first-order power series, one variable at a time. It checks a strict self-map on the full box with contraction below $.1$. For derivative signs it first tightens the enclosure of the five variables by four evaluations of the map, leaving $a,b$ unrestricted. It then solves $(I-J_0)D=\psi$ by interval elimination with positive pivots. Forty-six steps from the full box at each corner give the same eight integer brackets.
+
+This check uses the same reduction (25) to the first six rows and the same initial estimates as the primary proof. The program needs \file{python-flint}. The standard-library checker on page~\pageref{sources} suffices on its own.
+\pg
+\section{The difference after five agreements}\label{shape}
+
+For metric I we can give an explicit time threshold for six readings and determine the shape of the signal difference after five agreements. This part needs no computation.
+
+\begin{thm}\label{th:shape}
+On metric I any six readings at $t\ge\log 2$ work. Suppose the signals of two displacements $\theta$ and $\theta'$, not equal up to sign, agree at five times in this range, counted with multiplicity. We call these times \emph{contacts}. Write $z_i=e^{-t_i}$, $z=e^{-t}$, $m=\max(z,z_1,\ldots,z_5)$ and put $z_0=z$. Then $b_Z\ne0$. For every $0<z\le1/2$,
+\[
+ \begin{aligned}
+ H_\theta(t)-H_{\theta'}(t)&=-4 b_Z z^{98}\prod_{i=1}^5(z-z_i)
+                \ h_2(z_0,\ldots,z_5)\big(1+\delta(z)\big),\\
+ h_2(z_0,\ldots,z_5)&=\sum_{0\le i\le j\le5}z_i z_j,\qquad
+ |\delta(z)|<2\cdot10^{-4}(2m)^{71}.
+ \end{aligned} \tag{28}
+\]
+The factor $1+\delta(z)$ is analytic also at the contacts, where the bound still holds.
+\end{thm}
+
+For the schedules on page~\pageref{cert} even the relative error is below $10^{-89}$ whenever $z\le1/32$. Thus after scaling away the common decay and the coefficient $b_Z$, the five prescribed contacts nearly determine the entire difference.
+
+\subt{The six main terms cannot all be small}
+Use the basis-maximum normalization from page~\pageref{globalbox}. Remove the factor $z^{98}$ from the normalized series in (7), obtaining
+\[
+  D(z)=\sum_{i=0}^4 d_i z^i+B_Z z^7+E(z),\qquad
+  E(z)=\sum_{Q[r]\ge176\,/\,\pm}B_r z^{Q[r]-98}.
+\]
+Here the $d_i$ correspond to $w,v,Y,u,X$. If all six main coefficients have absolute value below $1/16$, the two maxima are on opposite axes. As on page~\pageref{update}, both normalized $v$ sines have magnitude below $1/4$, since otherwise an adjacent sum has product at least $(1-1/4)(.99/4-1/16)>1/16$. But now $|B_Z|\ge(1-1/4-1/16)^2$, a contradiction.
+\pg
+\subsection{An error bound even at the contacts}\label{shape2}
+
+For $0\le j\le5$ any divided difference of order $j$ at arguments in $[0,m]$ satisfies
+\[
+ |[s_0,\ldots,s_j]E|\le m^{7-j}\sum_{\nu\ge176}
+                  \frac{\nu^8}{1000} m^{\nu-105}
+      <10^{-6}m^{7-j}(2m)^{71}.                                    \tag{29}
+\]
+Indeed at rate $\nu$ there are at most $\nu^2$ sign pairs and $|B_r|\le3\nu/25$, by page~\pageref{tail}. Each differentiated monomial costs at most $\binom{\nu-98}j\le\nu^5/120$ times the remaining power in a divided difference. At $m=1/2$ the first term in the sum is below $4\cdot10^{-7}$ and the ratio of consecutive terms is below $.53$.
+
+The polynomial of degree at most four in $D$ is the negative Newton interpolant to $B_Z z^7+E(z)$ on the five nodes. Therefore
+\[
+ |d_i|\le (|B_Z|+10^{-6})m^{7-i}
+           \sum_{j=i}^4 \binom 7j\binom ji \le 11(|B_Z|+10^{-6}),
+\]
+since the five sums are $99,294,336,175,35$. By the lower bound on the previous page, $|B_Z|>1/200$.
+
+The Newton remainder formula gives $D(z)/\prod_i(z-z_i)$ as a divided difference of order five. Applied to $z^7$ it gives $h_2$, as one sees from the coefficient of $u^7$ in
+\[
+          [z_0,\ldots,z_5]\frac{1}{1-u z}
+                      =u^5\prod_{j=0}^5(1-u z_j)^{-1}.
+\]
+Since $h_2\ge m^2$, (29) gives (28). A sixth contact in this range would require a zero of the quotient. This also excludes an extra derivative agreement at an existing contact.
+
+\subt{Reading the sign in the interactive guide}
+When $z_i=x\delta_i$, write $s=z/x=e^{-(t-T)}$. After division by $-4 b_Z z^{98} x^7$ the difference is, up to the relative bound in (28), the monic polynomial $\prod_i(s-\delta_i)\,h_2(s,\delta_1,\ldots,\delta_5)$ in $s$. The interactive guide in the package plots this polynomial against the time $t-T$. A triple contact changes its sign and a double contact preserves it. All five simple contacts in schedule B change sign.
+\pg
+\section{Reproduction, scope and sources}\label{sources}
+
+\subt{Replaying the finite example}
+In the accompanying folder run the following command with a Python 3.11 interpreter and assertions enabled.
+\begin{center}
+\file{python -I -B verify/three_finite.py}
+\end{center}
+The script needs only the standard library. It checks the first six sign pairs, the inverse matrices and rate estimates, the integer tail inequality, the interval self-map, contraction and derivative signs. It then prints the eight endpoint brackets and ends with \file{PASS}. The contraction assertion uses the bound $1/2$. The reported row sums give the sharper number on page~\pageref{verify}. The printed bounds supply both tables in this paper. The text here gives the reductions needed to justify the finite calculation.
+
+The true endpoint can differ from its lower bound. A start inside such a bracket may require further precision. In particular, the exact boundary starts succeed even when a rounded decimal near one of them fails. The interactive guide uses the same enclosures.
+
+\subt{Scope}
+The assumption about the metric matters. On a torus with extra symmetries, two displacements that differ by more than sign can have the same complete signal. We do not treat those metrics here. Nor do we infer a stable reconstruction in finite experimental precision from exact distinguishability.
+
+The file \file{VERIFY.md} in the package separates the arguments that are checked by reading from the computations that were run. For context on the four-reading obstruction see the related dimension condition for quadratic measurements in \cite{wang}.
+
+\subt{Disclosure}
+The author used AI assistance in research, proof development, programming, writing and testing. Review was internal and AI-assisted. There is no independent human referee report.
+
+\pg
+\begingroup\small
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{cs} J.~H.~Conway and N.~J.~A.~Sloane. \emph{Low-dimensional lattices. VI. Voronoi reduction of three-dimensional lattices}. Proceedings of the Royal Society of London A \textbf{436} (1992), 55--68. \href{https://doi.org/10.1098/rspa.1992.0004}{doi:10.1098/rspa.1992.0004}.
+\bibitem{kurlin} V.~Kurlin. \emph{A complete isometry classification of 3-dimensional lattices}. Preprint (2022), \href{https://arxiv.org/abs/2201.10543}{arXiv:2201.10543}. Section~2 defines obtuse superbases, conorms and Voronoi vectors.
+\bibitem{wang} Y.~Wang and Z.~Xu. \emph{Generalized phase retrieval: measurement number, matrix recovery and beyond}. Applied and Computational Harmonic Analysis \textbf{47} (2019), 423--446. \href{https://doi.org/10.1016/j.acha.2017.09.003}{doi:10.1016/j.acha.2017.09.003}. Preprint \href{https://arxiv.org/abs/1605.08034}{arXiv:1605.08034}, Theorem~5.1(ii).
+\end{thebibliography}
+\endgroup
+\end{document}

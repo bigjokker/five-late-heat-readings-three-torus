@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the paper title, author and version. Programs that check the finite endpoint certificate accompany the paper."
+title: "Five late heat readings on a three-torus"
+type: software
+authors:
+  - name: "bigjokker"
+version: "1.0.0"
+date-released: 2026-12-27
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "The heat kernel on a known flat torus depends on the displacement between its two arguments. For a generic three-torus, four late readings always leave some ambiguity about the displacement up to sign, any six readings suffice once the first time is large enough, and five suffice if the gaps stay bounded. For unrestricted gaps, seven short lattice vectors decide whether five readings can fail arbitrarily late, and the start time of such failures is given up to an exponentially small error. At fixed spacings all sufficiently late failures lie in at most two intervals. For one explicit metric the two intervals are disjoint, their asymptotic widths are computed and all eight endpoints are certified for two schedules. Programs check the finite certificate. AI systems assisted with the research, writing, programming and internal review. There is no independent human referee report."
+keywords:
+  - "flat tori"
+  - "heat kernel"
+  - "inverse problems"
+  - "exponential sums"
+  - "interval arithmetic"
+preferred-citation:
+  type: unpublished
+  title: "Five late heat readings on a three-torus"
+  authors:
+    - name: "bigjokker"
+  year: 2026
+  version: "1.0.0"
