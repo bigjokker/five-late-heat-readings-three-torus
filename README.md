@@ -1,5 +1,7 @@
 # Five late heat readings on a three-torus
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25700848.svg)](https://doi.org/10.5281/zenodo.25700848)
+
 **bigjokker · Version 1.0.0 · 27 December 2026**
 
 [Read the paper](paper.pdf) · [Verify](VERIFY.md) · [Interactive guide](Five_readings.html) · [TeX source](paper.tex) · [Equation reference](notes/THREE_FINITE.md) · [Licenses](LICENSE.md)
